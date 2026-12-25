@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenGamepad companion for PC</title>
+<meta name="description" content="Download the free OpenGamepad companion for Windows and Linux.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Archivo;src:url(../../a/archivo.woff) format("woff");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#5fc9f3;color:#111;font:500 1.1rem/1.45 Archivo,system-ui,sans-serif}
+main{max-width:58rem;margin:auto;padding:clamp(1.5rem,5vw,3.5rem) 1.25rem 4rem}
+[lang][hidden]{display:none}
+header{display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:center}
+header img{width:clamp(5rem,18vw,10rem)}
+h1{font-size:clamp(2.5rem,8.5vw,5rem);line-height:.95;letter-spacing:-.035em;font-weight:900;margin:0;text-wrap:balance}
+h2{font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;font-weight:900;margin:3rem 0 1rem}
+p{margin:0 0 .8rem;max-width:42rem}header+p{margin:1.2rem 0 1.8rem;font-size:1.2rem}
+a{color:inherit;text-underline-offset:.2em}
+a:focus-visible,button:focus-visible{outline:3px solid #111;outline-offset:4px}
+.files{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.files a{display:block;height:100%;background:#fff;border:3px solid #111;padding:1rem 1.2rem;text-decoration:none}
+.files b{display:block;font-size:1.3rem;font-weight:900;letter-spacing:-.01em;line-height:1.2}
+.files .mine{grid-column:1/-1;order:-1}
+.mine a{background:#ffe45c;box-shadow:6px 6px 0 #111;padding:1.4rem 1.6rem}
+.mine b{font-size:clamp(1.6rem,5vw,2.3rem)}
+.mine a:active{transform:translate(6px,6px);box-shadow:none}
+.send{background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;padding:1.2rem 1.4rem;margin:0 6px 2rem 0}
+.send b{font-size:1.2rem;overflow-wrap:anywhere}
+button{font:900 1.2rem Archivo,system-ui,sans-serif;color:#111;background:#ffe45c;border:3px solid #111;padding:.8rem 1.4rem;cursor:pointer;margin-top:.6rem}
+ol{margin:0;padding-left:1.4rem;max-width:42rem}li{margin-bottom:.7rem}.files li{margin:0}
+pre{background:#fff;border:3px solid #111;padding:1rem;overflow-x:auto;font-size:.95rem;line-height:1.5;margin:.6rem 0}
+footer{margin-top:3rem;border-top:3px solid #111;padding-top:1.2rem;display:flex;flex-wrap:wrap;gap:.5rem 1.6rem}
+@media(max-width:560px){.files{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><span lang="en">The companion for your PC.</span><span lang="it" hidden>Il companion per il tuo PC.</span></h1>
+<img src="icon.svg" alt="" width="160" height="160">
+</header>
+<p><span lang="en">It turns your phone into an Xbox controller that games already know, over Wi‑Fi or USB. Free, and always the latest version.</span><span lang="it" hidden>Trasforma il telefono in un controller Xbox che i giochi conoscono già, via Wi‑Fi o USB. Gratis, e sempre nell'ultima versione.</span></p>
+
+<div class="send" id="send" hidden>
+<p><span lang="en">You need it on the PC. Open this address there, or send it to yourself:</span><span lang="it" hidden>Ti serve sul PC. Apri lì questo indirizzo, oppure invialo:</span></p>
+<b>alexprox7.github.io/opengamepad/pc</b><br>
+<button id="share" type="button"><span lang="en">Send the link</span><span lang="it" hidden>Invia il link</span></button>
+</div>
+
+<ul class="files">
+<li data-os="windows"><a href="https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepadCompanion-windows.exe"><b><span lang="en">Download for Windows</span><span lang="it" hidden>Scarica per Windows</span></b><span lang="en">Windows 10 and 11, 64-bit. 72 MB</span><span lang="it" hidden>Windows 10 e 11, 64 bit. 72 MB</span></a></li>
+<li data-os="linux"><a href="https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepadCompanion-linux-x64.tar.gz"><b><span lang="en">Download for Linux</span><span lang="it" hidden>Scarica per Linux</span></b><span lang="en">Intel and AMD, 64-bit</span><span lang="it" hidden>Intel e AMD, 64 bit</span></a></li>
+<li data-os="arm"><a href="https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepadCompanion-linux-arm64.tar.gz"><b><span lang="en">Download for Linux ARM</span><span lang="it" hidden>Scarica per Linux ARM</span></b><span lang="en">64-bit, such as Raspberry Pi 4 and 5</span><span lang="it" hidden>64 bit, come Raspberry Pi 4 e 5</span></a></li>
+</ul>
+
+<section lang="en">
+<h2>The first time on Windows</h2>
+<ol>
+<li>Open the file. It is not signed with a paid certificate, so Windows may show a warning: if you downloaded it from this page, choose <i>More info</i>, then <i>Run anyway</i>.</li>
+<li>If the ViGEmBus driver is missing, the companion says so and takes you to its official download. You install it only once.</li>
+<li>When the firewall asks, allow private networks. Then frame the QR code with the app.</li>
+</ol>
+<h2>The first time on Linux</h2>
+<p>Extract the archive, open a terminal in that folder and allow your user to create the controller:</p>
+</section>
+<section lang="it" hidden>
+<h2>La prima volta su Windows</h2>
+<ol>
+<li>Apri il file. Non è firmato con un certificato a pagamento, quindi Windows può mostrare un avviso: se l'hai scaricato da questa pagina, scegli <i>Ulteriori informazioni</i> e poi <i>Esegui comunque</i>.</li>
+<li>Se manca il driver ViGEmBus, il companion te lo dice e ti porta al download ufficiale. Si installa una volta sola.</li>
+<li>Quando lo chiede il firewall, consenti le reti private. Poi inquadra il codice QR con l'app.</li>
+</ol>
+<h2>La prima volta su Linux</h2>
+<p>Estrai l'archivio, apri un terminale in quella cartella e consenti al tuo utente di creare il controller:</p>
+</section>
+<pre>sudo modprobe uinput
+sudo cp 70-opengamepad-uinput.rules /etc/udev/rules.d/
+sudo udevadm control --reload &amp;&amp; sudo udevadm trigger
+sudo usermod -aG input $USER</pre>
+<p><span lang="en">Log out and back in, then start <code>./opengamepad-companion</code>.</span><span lang="it" hidden>Esci e rientra, poi avvia <code>./opengamepad-companion</code>.</span></p>
+<h2><span lang="en">On a Mac</span><span lang="it" hidden>Su Mac</span></h2>
+<p><span lang="en">There is no companion: connect the phone by Bluetooth, with nothing to install.</span><span lang="it" hidden>Non c'è un companion: collega il telefono in Bluetooth, senza installare nulla.</span></p>
+
+<footer>
+<a href="#" id="lang"><span lang="en">In italiano</span><span lang="it" hidden>In English</span></a>
+<a href="https://github.com/Alexprox7/OpenGamepad"><span lang="en">Source code</span><span lang="it" hidden>Codice sorgente</span></a>
+<a href="https://github.com/Alexprox7/OpenGamepad/releases/latest"><span lang="en">What changed</span><span lang="it" hidden>Novità</span></a>
+<a href="../">Privacy</a>
+</footer>
+</main>
+<script>
+// All in the browser: nothing about the visitor is sent or stored. The guess only chooses which file comes first.
+const speak=l=>{document.documentElement.lang=l;document.querySelectorAll('main [lang]').forEach(e=>e.hidden=e.lang!==l)}
+speak(navigator.language.startsWith('it')?'it':'en')
+document.getElementById('lang').onclick=e=>{e.preventDefault();speak(document.documentElement.lang==='it'?'en':'it')}
+const ua=navigator.userAgent,phone=/Android|iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)
+const os=phone?'':/Windows/.test(ua)?'windows':/Linux/.test(ua)?(/aarch64|arm/i.test(ua)?'arm':'linux'):''
+if(os)document.querySelector(`[data-os=${os}]`).className='mine'
+if(phone){
+  document.getElementById('send').hidden=false
+  const url=location.origin+location.pathname,b=document.getElementById('share')
+  if(navigator.share)b.onclick=()=>navigator.share({title:document.title,url}).catch(()=>{})
+  else b.hidden=true
+}
+</script>
+</body>
+</html>
