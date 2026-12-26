@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controller test, by OpenGamepad</title>
+<meta name="description" content="Test any controller in the browser: buttons, sticks, gradual triggers, and the timing of every press to check a macro. Nothing is sent.">
+<link rel="icon" href="../pc/icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Archivo;src:url(../../a/archivo.woff) format("woff");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--main:#5fc9f3;--on:#ffe45c;--ink:var(--on)}
+[data-colour=coral]{--main:#ff7a5c;--on:#fff;--ink:var(--main)}
+[data-colour=mint]{--main:#7be0a4;--on:#ff9ed2}
+*{box-sizing:border-box}
+body{margin:0;overflow-anchor:none;background:var(--main);color:#111;font:500 1.05rem/1.45 Archivo,system-ui,sans-serif}
+main{max-width:70rem;margin:auto;padding:1.4rem 1.25rem 4rem}
+header{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+h1{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1;letter-spacing:-.03em;font-weight:900;margin:0}
+h2{font-size:1.45rem;line-height:1.1;letter-spacing:-.02em;font-weight:900;margin:0}
+p{margin:0}
+button,select{font:800 1rem Archivo,system-ui,sans-serif;color:#111;background:#fff;border:3px solid #111;border-radius:0;padding:.5rem .9rem;cursor:pointer}
+button:active{background:#111;color:#fff}button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #111;outline-offset:3px}
+.colours{display:flex;gap:.5rem}
+.colours button{width:2.4rem;height:2.4rem;padding:0;border-radius:50%}
+.colours [aria-pressed=true]{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #111}
+#name{font-weight:800}
+/* controller */
+.pad{display:block;width:100%;overflow:visible;user-select:none}
+.pad text{font-family:Archivo,sans-serif;font-weight:900;text-anchor:middle;dominant-baseline:central;fill:#111}
+.key .up{transition:transform .04s}.key.on .up{transform:translate(4px,5px)}
+.fill{fill:#111;stroke:#111;stroke-width:2}.pad .over{fill:#fff}.pad{color:#111}.pad .over{color:#fff}
+.key:not([data-pull]) .ink{visibility:hidden}.key.on .ink{visibility:visible}
+.bar{fill:#111}.rail{fill:#111;opacity:.25}
+.knob{fill:var(--on);stroke:#111;stroke-width:3}
+.trail{fill:none;stroke:var(--on);stroke-width:2;opacity:.75}
+.wide{max-width:min(100%,118vh);margin:auto}
+.tall{display:none}
+@media(max-width:600px){.wide{display:none}.tall{display:block}}
+/* card */
+#hello{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:center;background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;padding:1.1rem 1.4rem;margin:0 6px 1.6rem 0}
+#hello[hidden]{display:none}
+#hello svg{width:clamp(4.5rem,14vw,7rem)}
+#hello h2{font-size:clamp(1.5rem,4.5vw,2.3rem);margin-bottom:.4rem}
+#hello button{margin-top:.8rem;background:var(--on)}
+.stem{transform-origin:60px 100px;transform:rotate(var(--ln,0deg));transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+.ey{transform-origin:60px 52px;animation:bl 4.6s infinite}@keyframes bl{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
+#hello .row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}#hello .row button{margin:0}#hello .plain{background:#fff}
+[hidden]{display:none!important}
+.asking [data-id]:not(.ask),.asking [data-stick]:not(.ask){opacity:.3}
+.ask .up{animation:ask .8s ease-in-out infinite alternate}@keyframes ask{to{transform:translate(4px,5px)}}
+.ask .knob{animation:push 1s ease-in-out infinite alternate}@keyframes push{to{transform:translate(var(--px),var(--py))}}
+/* tape */
+.sheet{color:var(--ink);background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;margin:1.8rem 6px 0 0;padding:1.1rem 1.3rem 1.2rem}
+.sheet>*{color:#111}
+.top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem}.tools .zoom{width:2.7rem;padding:.5rem 0}
+.roll{overflow-x:auto;margin:.9rem 0 .4rem;scrollbar-color:#111 #1111111c;scrollbar-width:thin}
+.roll:focus-visible{outline:3px solid #111;outline-offset:3px}
+canvas{display:block;position:sticky;left:0}
+#steps{display:flex;flex-wrap:wrap;gap:.6rem .7rem;align-items:center;list-style:none;margin:.8rem 0 0;padding:0;min-height:2.9rem;font-variant-numeric:tabular-nums}
+#steps .do{border:3px solid #111;background:var(--ink);padding:.3rem .7rem;font-weight:800}
+#steps .do b{font-weight:900}
+.facts p{overflow-wrap:anywhere}footer a{color:inherit;text-underline-offset:.2em}footer a:focus-visible{outline:3px solid #111;outline-offset:3px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.6rem 2.4rem;margin-top:2.4rem}
+.facts h2{font-size:1.2rem;margin-bottom:.35rem}
+.facts button{margin-top:.6rem}
+footer{margin-top:3rem;border-top:3px solid #111;padding-top:1rem;display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;align-items:center}
+@media(prefers-reduced-motion:reduce){.stem,.key .up{transition:none}.ey{animation:none}.ask .up,.ask .knob{animation:none;transform:translate(var(--px,4px),var(--py,5px))}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 data-t="title"></h1>
+<p id="name" role="status"></p>
+</header>
+
+<section id="hello">
+<svg viewBox="0 0 120 124" aria-hidden="true"><ellipse fill="#1d2b4f" cx="60" cy="106" rx="42" ry="14"/><ellipse fill="#0f1830" cx="60" cy="103" rx="31" ry="9"/><g class="stem"><path fill="#1d2b4f" d="M51 60h18v36q0 7-9 7t-9-7z"/><path fill="#ff7a3d" d="M20 55c0-23 17-35 40-35s40 12 40 35c0 11-8 16-15 17H35c-7-1-15-6-15-17z"/><path fill="#d9622b" d="M20 55c0 11 8 16 15 17h50c7-1 15-6 15-17 0 6-8 9-15 9H35c-7 0-15-3-15-9z"/><ellipse fill="#ffa275" cx="60" cy="31" rx="23" ry="6.5"/><g fill="#1d2b4f"><g class="ey"><circle cx="46" cy="52" r="5.5"/><circle cx="74" cy="52" r="5.5"/></g><path fill="none" stroke="#1d2b4f" stroke-width="4" stroke-linecap="round" d="M53 63q7 6 14 0"/></g></g></svg>
+<div aria-live="polite"><h2 id="say"></h2><p id="more"></p><div class="row"><button id="yes" type="button"></button><button id="no" class="plain" type="button" hidden></button></div></div>
+</section>
+
+<div id="pads"></div>
+
+<section class="sheet">
+<div class="top"><h2 data-t="timing"></h2><div class="tools"><button class="zoom" id="out" type="button">−</button><button class="zoom" id="in" type="button">+</button><button id="copy" type="button" data-t="copy"></button><button id="clear" type="button" data-t="clear"></button></div></div>
+<div class="roll" tabindex="0"><div class="long"><canvas id="tape" role="img"></canvas></div></div>
+<ol id="steps"></ol>
+</section>
+
+<section class="facts">
+<div><h2 data-t="todo"></h2><p id="todo"></p></div>
+<div><h2 data-t="sticks"></h2><p id="sticks"></p></div>
+<div><h2 data-t="triggers"></h2><p id="triggers"></p></div>
+<div><h2 data-t="rumble"></h2><p id="rumble"></p><button id="shake" type="button" hidden data-t="shake"></button></div>
+</section>
+
+<footer>
+<div class="colours" role="group"></div>
+<label><span data-t="letters"></span> <select id="letters"><option value="xbox">Xbox</option><option value="ps">PlayStation</option><option value="nintendo">Nintendo</option></select></label>
+<a href="#" id="wrong" data-t="wrong"></a>
+<a href="#" id="lang"></a>
+<a href="https://github.com/Alexprox7/OpenGamepad">OpenGamepad</a>
+<span data-t="private"></span>
+</footer>
+</main>
+<script src="controller.js"></script>
+<script>
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+/* ---------- the app's own controller: same sizes as PadCanvas.kt ---------- */
+const WIDE = { box: '0 -4 844 396', LT: [78, 42, 96, 46], LB: [186, 42, 96, 46], RB: [658, 42, 96, 46], RT: [766, 42, 96, 46], LS: [142, 178, 158], DPAD: [292, 300, 126], RS: [552, 300, 130], Y: [712, 124, 58], X: [652, 184, 58], B: [772, 184, 58], A: [712, 244, 58], BACK: [366, 118, 42], GUIDE: [422, 118, 50], START: [478, 118, 42], L3: [62, 326, 46], R3: [782, 326, 46] };
+const TALL = { box: '0 270 390 512', LT: [56, 318, 72, 48], LB: [138, 318, 72, 48], RB: [252, 318, 72, 48], RT: [334, 318, 72, 48], LS: [98, 438, 148], RS: [304, 438, 126], DPAD: [92, 612, 136], Y: [292, 554, 58], X: [234, 612, 58], B: [350, 612, 58], A: [292, 670, 58], L3: [46, 748, 46], BACK: [122, 748, 44], GUIDE: [195, 748, 52], START: [268, 748, 44], R3: [344, 748, 46] };
+const line = d => `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
+const GLYPH = { BACK: line('<rect x="4" y="4" width="11" height="11"/><rect x="9" y="9" width="11" height="11"/>'), GUIDE: line('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/>'), START: line('<path d="M5 7h14M5 12h14M5 17h14"/>') };
+const NAMES = { xbox: {}, ps: { A: '✕', B: '○', X: '□', Y: '△', LB: 'L1', RB: 'R1', LT: 'L2', RT: 'R2' }, nintendo: { A: 'B', B: 'A', X: 'Y', Y: 'X', LB: 'L', RB: 'R', LT: 'ZL', RT: 'ZR' } };
+const TEXT = {
+  en: { title: 'Controller test', timing: 'Press timing', copy: 'Copy', copied: 'Copied', failed: 'Not copied', clear: 'Clear', todo: 'Still to try', sticks: 'Sticks', triggers: 'Triggers', rumble: 'Vibration', shake: 'Vibrate', letters: 'Letters', wrong: 'Wrong buttons?', private: 'What you press stays in this page.', other: 'In italiano',
+    none: 'No controller', sample: 'Example', bt: 'OpenGamepad, Bluetooth', wider: 'Show less time', closer: 'Show more detail', tapeName: 'Presses over time', colour: 'Colour', colours: ['Sky', 'Coral', 'Mint'],
+    hello: 'Press a button.', helloMore: 'The browser sees a controller only after its first press. Any controller works, and so does a phone with OpenGamepad.', watch: 'See an example',
+    odd: 'Which button is which?', oddMore: 'The browser does not know this controller. Show it the buttons once and it will remember them here.', start: 'Start', later: 'Not now', skip: 'Skip', stop: 'Stop',
+    press: k => `Press ${k}.`, push: (k, d) => `Push the ${k} ${d}.`, right: 'right', down: 'down', left: n => `${n} to go. If your controller does not have it, skip it.`,
+    all: 'Press everything once.', done: 'You tried everything. Every control answers.', missing: l => `Missing: ${l}.`, wait: 'Leave them still for a second.', softly: 'Press them slowly.', plug: 'It needs a connected controller.', can: 'The browser can make this controller vibrate.', cannot: 'With this connection the browser cannot make the controller vibrate.',
+    moving: (k, p) => `${k}: moving, ${p}.`, centred: k => `${k}: still at the centre.`, drift: (k, p) => `${k}: off centre by ${p} at rest.`, gradual: 'gradual', onoff: 'only pressed or not', untried: 'to try', pause: n => `pause ${n} ms`, meanwhile: 'meanwhile', empty: 'Here you read how long each press lasts and the pause before the next one.',
+    names: { UP: 'Up', DOWN: 'Down', LEFT: 'Left', RIGHT: 'Right', BACK: 'Back', START: 'Start', GUIDE: 'Guide', LS: 'Left stick', RS: 'Right stick' }, short: { LS: 'L stick', RS: 'R stick' } },
+  it: { title: 'Prova il controller', timing: 'Il ritmo delle pressioni', copy: 'Copia', copied: 'Copiato', failed: 'Non riuscito', clear: 'Svuota', todo: 'Da provare', sticks: 'Levette', triggers: 'Grilletti', rumble: 'Vibrazione', shake: 'Fai vibrare', letters: 'Lettere', wrong: 'Pulsanti sbagliati?', private: 'Quello che premi resta in questa pagina.', other: 'In English',
+    none: 'Nessun controller', sample: 'Esempio', bt: 'OpenGamepad, Bluetooth', wider: 'Mostra più tempo', closer: 'Mostra più dettaglio', tapeName: 'Pressioni nel tempo', colour: 'Colore', colours: ['Azzurro', 'Corallo', 'Menta'],
+    hello: 'Premi un pulsante.', helloMore: 'Il browser vede il controller solo dopo il primo tocco. Va bene qualsiasi controller, anche il telefono con OpenGamepad.', watch: 'Guarda un esempio',
+    odd: 'Quale pulsante è quale?', oddMore: 'Il browser non conosce questo controller. Mostragli i pulsanti una volta e qui se li ricorderà.', start: 'Comincia', later: 'Non ora', skip: 'Salta', stop: 'Interrompi',
+    press: k => `Premi ${k}.`, push: (k, d) => `Spingi la ${k} ${d}.`, right: 'a destra', down: 'in giù', left: n => n === 1 ? 'È l’ultimo. Se il tuo controller non ce l’ha, saltalo.' : `Ne mancano ${n}. Se il tuo controller non ce l’ha, saltalo.`,
+    all: 'Premi tutto, una volta.', done: 'Hai provato tutto. Risponde ogni comando.', missing: l => `Mancano: ${l}.`, wait: 'Lasciale ferme un secondo.', softly: 'Premili piano.', plug: 'Serve un controller collegato.', can: 'Il browser può far vibrare questo controller.', cannot: 'Con questo collegamento il browser non può far vibrare il controller.',
+    moving: (k, p) => `${k}: in movimento, ${p}.`, centred: k => `${k}: ferma al centro.`, drift: (k, p) => `${k}: a riposo si sposta del ${p}.`, gradual: 'graduale', onoff: 'solo premuto o no', untried: 'da provare', pause: n => `pausa ${n} ms`, meanwhile: 'intanto', empty: 'Qui leggi quanto dura ogni pressione e la pausa prima della successiva.',
+    names: { UP: 'Su', DOWN: 'Giù', LEFT: 'Sinistra', RIGHT: 'Destra', BACK: 'Back', START: 'Start', GUIDE: 'Guida', LS: 'Levetta sinistra', RS: 'Levetta destra' }, short: { LEFT: 'Sin', RIGHT: 'Des', LS: 'Lev. S', RS: 'Lev. D' } },
+};
+let T = TEXT.en;
+let letters = 'xbox';
+const label = id => NAMES[letters][id] ?? id, spoken = id => T.names[id] ?? label(id);
+
+function draw(at, cls) {
+  const key = (id, x, y, w, h, disc, size, inner) => {
+    const shape = c => disc ? `<circle cx="${w / 2}" cy="${w / 2}" r="${w / 2}" ${c}/>` : `<rect width="${w}" height="${h}" ${c}/>`;
+    const trigger = id === 'LT' || id === 'RT', text = c => inner ? `<g class="${c}">${inner}</g>` : size === 0 ? '' : `<text class="${c}" data-label="${id}" x="${w / 2}" y="${h / 2 + 1}" font-size="${size}">${label(id)}</text>`;
+    return `<g class="key" data-id="${id}"${trigger ? ' data-pull' : ''} transform="translate(${x - w / 2} ${y - h / 2})"><g transform="translate(4 5)">${shape('fill="#111" stroke="#111" stroke-width="6"')}</g>
+<g class="up">${shape('fill="#111" stroke="#111" stroke-width="6"')}${shape(`style="fill:${id === 'A' ? 'var(--on)' : '#fff'}"`)}${text('')}
+${trigger ? `<clipPath id="${cls}${id}"><rect data-clip x="0" y="${h}" width="${w}" height="${h}"/></clipPath>` : ''}<g class="ink"${trigger ? ` clip-path="url(#${cls}${id})"` : ''}>${shape('class="fill"')}${text('over')}</g></g>
+${trigger ? `<rect class="rail" y="-14" width="${w}" height="6"/><rect class="bar" data-bar="${w}" y="-14" width="0" height="6"/>` : ''}</g>`;
+  };
+  const stick = (id, [x, y, w]) => `<g data-stick="${id}" data-r="${w * .27}" transform="translate(${x} ${y})"><circle r="${w / 2}" fill="#111"/><polyline class="trail"/><circle class="knob" r="${w * .23}"/></g>`;
+  const [dx, dy, dw] = at.DPAD, a = dw * .34, o = dw / 2 - a / 2;
+  return `<svg class="pad ${cls}" viewBox="${at.box}" role="img" aria-label="Controller">` + ['LS', 'RS'].map(id => stick(id, at[id])).join('') +
+    [['UP', 0, -o], ['LEFT', -o, 0], ['RIGHT', o, 0], ['DOWN', 0, o]].map(([id, x, y]) => key(id, dx + x, dy + y, a, a, false, 0, '')).join('') +
+    ['LT', 'LB', 'RB', 'RT', 'L3', 'BACK', 'GUIDE', 'START', 'R3', 'Y', 'X', 'B', 'A'].map(id => {
+      const [x, y, w, h = w] = at[id], g = GLYPH[id], s = w * .52;
+      return key(id, x, y, w, h, h === w, h !== w ? 17 : w > 50 ? 23 : 14, g && `<g transform="translate(${(w - s) / 2} ${(w - s) / 2}) scale(${s / 24})">${g}</g>`);
+    }).join('') + '</svg>';
+}
+$('#pads').innerHTML = draw(WIDE, 'wide') + draw(TALL, 'tall');
+const KEYS = $$('.key'), STICKS = $$('[data-stick]').map(g => ({ g, id: g.dataset.stick, r: +g.dataset.r, knob: g.querySelector('.knob'), trail: g.querySelector('.trail'), at: [] }));
+
+function show(s) {
+  for (const k of KEYS) {
+    const id = k.dataset.id, v = s.v[id];
+    k.classList.toggle('on', v > threshold(id));
+    const bar = k.querySelector('[data-bar]');
+    if (bar) { bar.setAttribute('width', bar.dataset.bar * v); const c = k.querySelector('[data-clip]'); c.setAttribute('y', c.getAttribute('height') * (1 - v)); }
+  }
+  for (const t of STICKS) {
+    const [x, y] = t.id === 'LS' ? [s.lx, s.ly] : [s.rx, s.ry];
+    t.knob.setAttribute('transform', `translate(${x * t.r} ${y * t.r})`);
+    t.at.push([x * t.r * 1.85, y * t.r * 1.85]); if (t.at.length > 90) t.at.shift();
+    t.trail.setAttribute('points', t.at.map(p => p.map(n => n.toFixed(1)).join()).join(' '));
+  }
+}
+
+/* ---------- the tape ---------- */
+const tape = new Tape(), cv = $('#tape'), roll = $('.roll'), LEFT = 66, STEP = [40, 80, 160, 320, 640];
+let zoom = innerWidth < 600 ? 1 : 2, turned = {}; // zoom: pixels per second
+/** The paper stands still while it is written; when the pen reaches the edge, the page turns. Older pages stay on the left. */
+function paint() {
+  const w = roll.clientWidth, dpr = devicePixelRatio || 1, used = CONTROLS.filter(id => tape.presses.some(p => p.id === id)), h = Math.max(4, used.length) * 34 + 24, k = STEP[zoom] / 1000, room = w - LEFT - 40;
+  if (cv.height !== Math.round(h * dpr) || cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
+  const pen = tape.now * k, far = $('.long'), long = pen < room ? w : Math.ceil(pen / w + 1) * w;
+  if (far.offsetWidth !== long) far.style.width = long + 'px';
+  if (turned.run !== tape.run) turned = { run: tape.run, at: roll.scrollLeft, on: true };
+  if (Math.abs(roll.scrollLeft - turned.at) > 2) turned.on = false; // moved by hand: it waits for the next sequence
+  if (turned.on && Object.keys(tape.open).length && (pen - roll.scrollLeft > room || pen < roll.scrollLeft)) { roll.scrollLeft = Math.max(0, pen - room * .2); turned.at = roll.scrollLeft; }
+  const c = cv.getContext('2d'), css = getComputedStyle($('.sheet')), ink = css.color, from = roll.scrollLeft, left = LEFT;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  const x = t => left + t * k - from, start = from / k, end = (from + w - left) / k, gap = zoom > 2 ? 250 : zoom > 0 ? 500 : 1000;
+  c.font = '500 12px Archivo'; c.textBaseline = 'middle'; c.textAlign = 'center';
+  for (let t = Math.ceil(start / gap) * gap; t <= end; t += gap) {
+    c.fillStyle = t % 1000 ? '#11111118' : '#11111140'; c.fillRect(x(t), 0, 1, h - 20);
+    if (t && t % 1000 === 0 && x(t) < w - 14 && x(t) > left + 8) { c.fillStyle = '#111'; c.fillText(t / 1000 + ' s', x(t), h - 8); }
+  }
+  if (tape.now && pen >= from) { c.fillStyle = '#111'; c.fillRect(x(tape.now), 0, 2, h - 20); }
+  used.forEach((id, i) => {
+    const y = i * 34 + 5, bh = 22;
+    c.fillStyle = '#111'; c.font = '900 14px Archivo'; c.textAlign = 'left'; c.fillText(T.short[id] ?? spoken(id), 0, y + bh / 2 + 1);
+    for (const p of tape.presses) {
+      if (p.id !== id || (p.end ?? tape.now) < start || p.start > end) continue;
+      const a = Math.max(left, x(p.start)), b = Math.max(a + 2, x(p.end ?? tape.now));
+      if (/^(LS|RS|LT|RT)$/.test(id)) { // its course, not only pressed or not
+        c.beginPath(); c.moveTo(a, y + bh);
+        let v = 0;
+        for (const [t, l] of p.line) { const px = Math.max(left, x(t)); c.lineTo(px, y + bh - v * bh); c.lineTo(px, y + bh - l * bh); v = l; }
+        c.lineTo(b, y + bh - v * bh); c.lineTo(b, y + bh); c.closePath(); c.fillStyle = ink; c.fill(); c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = '#111'; c.stroke();
+        if (id === 'LS' || id === 'RS') { // where it points, each time it changes direction
+          let dir = null, free = a;
+          for (const [t, l, dx, dy] of p.line) {
+            const d = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)), px = x(t) + 10;
+            if (l < .4 || d === dir || px < free + 9 || px > b - 6) continue;
+            dir = d; free = px + 9;
+            c.save(); c.translate(px, y + bh / 2); c.rotate(d * Math.PI / 4); c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.moveTo(1, -5); c.lineTo(6, 0); c.lineTo(1, 5); c.lineWidth = 2.4; c.stroke(); c.restore();
+          }
+        }
+      } else {
+        c.fillStyle = '#111'; c.fillRect(a, y, b - a, bh);
+        if (b - a > 7) { c.fillStyle = ink; c.fillRect(a + 3, y + 3, b - a - 6, bh - 6); }
+      }
+      if (p.end !== null) { c.font = '700 12px Archivo'; c.fillStyle = '#111'; const s = Math.round(p.end - p.start) + '', next = tape.presses.find(q => q.id === id && q.start > p.start); if (b + 8 + c.measureText(s).width < Math.min(w, next ? x(next.start) : w)) c.fillText(s, b + 5, y + bh / 2 + 1); }
+    }
+  });
+}
+const pct = v => Math.round(v * 100) + '%';
+const pieces = () => tape.steps().map(s => s.wait !== undefined ? [s.wait > 0 ? T.pause(s.wait) : T.meanwhile] : [s.keys.map(k => spoken(k.id)).join(' + '), Math.round(Math.max(...s.keys.map(k => (k.end ?? tape.now) - k.start))) + ' ms']);
+const words = () => pieces().map(p => p.join(' '));
+let shown;
+function list() {
+  const w = pieces(), t = T.title + w.join();
+  if (t === shown) return; shown = t;
+  $('#steps').innerHTML = w.slice(-24).filter((p, i) => i || p[1]).map(p => p[1] ? `<li class="do"><b>${p[0]}</b> ${p[1]}</li>` : `<li>${p[0]}</li>`).join('') || `<li>${T.empty}</li>`;
+}
+
+/* ---------- what it means ---------- */
+const tried = new Set(), rest = { LS: [], RS: [] }, half = {}, put = (q, t) => { const e = $(q); if (e.textContent !== t) e.textContent = t; };
+function forget() { tried.clear(); delete half.LT; delete half.RT; }
+function facts(s) {
+  if (s) {
+    // From the tape: a short press can fall between two frames.
+    for (const p of tape.presses.slice(-40)) {
+      tried.add(p.id);
+      if (p.id === 'LT' || p.id === 'RT') { if (p.line.some(l => l[1] > .05 && l[1] < .95)) half[p.id] = 'gradual'; else if (p.line.some(l => l[1] >= .95)) half[p.id] ??= 'onoff'; }
+    }
+    for (const id of ['LS', 'RS']) { const r = rest[id], l = level(s, id); if (l < .15) { r.push(l); if (r.length > 60) r.shift(); } else r.length = 0; }
+  }
+  const miss = CONTROLS.filter(id => !tried.has(id));
+  put('#todo', !tried.size ? T.all : miss.length ? T.missing(miss.map(spoken).join(', ')) : T.done);
+  put('#sticks', !s || !tried.size ? T.wait : ['LS', 'RS'].map(id => { const r = rest[id]; if (r.length < 60) return T.moving(spoken(id), pct(level(s, id))); const m = Math.max(...r); return m < .02 ? T.centred(spoken(id)) : T.drift(spoken(id), pct(m)); }).join(' '));
+  put('#triggers', half.LT || half.RT ? ['LT', 'RT'].map(id => `${label(id)}: ${T[half[id] ?? 'untried']}`).join('. ') + '.' : T.softly);
+}
+
+/* ---------- the example ---------- */
+function sample(ms) {
+  const t = ms % 9000, s = { v: Object.fromEntries(CONTROLS.map(id => [id, 0])), lx: 0, ly: 0, rx: 0, ry: 0, kind: 'demo' };
+  const hold = (id, a, len) => { if (t >= a && t < a + len) s.v[id] = 1; };
+  hold('DOWN', 400, 90); hold('RIGHT', 460, 110); hold('X', 640, 50); hold('LB', 900, 700); hold('Y', 1050, 60); hold('Y', 1210, 60); hold('Y', 1370, 60);
+  if (t > 1800 && t < 2900) s.v.RT = Math.min(1, (t - 1800) / 600) * (t > 2700 ? (2900 - t) / 200 : 1);
+  if (t > 2100 && t < 3300) { const a = (t - 2100) / 1200 * Math.PI * 2; s.lx = Math.sin(a) * .95; s.ly = -Math.cos(a) * .95; }
+  hold('A', 3400, 50); hold('B', 3550, 50); hold('A', 3700, 50); hold('B', 3850, 50);
+  return s;
+}
+
+/* ---------- reading ---------- */
+let demo = 0, chosen = null, last = null, auto = true, known = null, lesson = null, later = new Set(), learnt = {};
+try { learnt = JSON.parse(localStorage.getItem('controllers')) ?? {}; } catch { /* private window: it learns for this visit */ }
+const pads = () => [...navigator.getGamepads?.() ?? []].filter(Boolean);
+function pick() { // the last one touched: Windows also lists pads that are switched off
+  const all = pads(), busy = all.find(p => p.buttons.some(b => b.value > .5));
+  if (busy && !lesson) chosen = busy.index;
+  return all.find(p => p.index === chosen);
+}
+const title = id => id.replace(/\s*\((?=[^(]*(vendor|standard)).*$/i, '').replace(/^\w{4}-\w{4}-/, '');
+/** The card at the top: welcome, unknown pad, or the question of the lesson. */
+function card() {
+  const pad = pads().find(p => p.index === chosen), odd = pad && last?.kind === 'unknown' && !later.has(pad.id);
+  $('#hello').hidden = !!demo || !(lesson || odd || !pad);
+  $$('.ask').forEach(e => e.classList.remove('ask')); $('#pads').classList.toggle('asking', !!lesson);
+  const say = (a, b, c, d) => { put('#say', a); put('#more', b); put('#yes', c); $('#no').hidden = !d; if (d) put('#no', d); };
+  if (lesson) {
+    const id = lesson.ask, stick = { l: 'LS', r: 'RS' }[/^[lr][xy]$/.test(id) ? id[0] : ''], name = stick ? T.names[stick].toLowerCase() : spoken(id);
+    say(stick ? T.push(name, id[1] === 'x' ? T.right : T.down) : T.press(name), T.left(LESSON.length - lesson.i), T.skip, T.stop);
+    $$(stick ? `[data-stick=${stick}]` : `[data-id=${id}]`).forEach(e => { e.classList.add('ask'); if (stick) { e.style.setProperty('--px', id[1] === 'x' ? e.dataset.r + 'px' : 0); e.style.setProperty('--py', id[1] === 'y' ? e.dataset.r + 'px' : 0); } });
+  } else if (odd) say(T.odd, T.oddMore, T.start, T.later);
+  else say(T.hello, T.helloMore, T.watch);
+}
+function meet(pad) {
+  put('#name', demo ? T.sample : !pad ? T.none : last?.kind === 'bluetooth' ? T.bt : title(pad.id));
+  if (pad && auto) setLetters(/054c/i.test(pad.id) ? 'ps' : /057e/i.test(pad.id) ? 'nintendo' : 'xbox');
+  const can = !!pad?.vibrationActuator; $('#shake').hidden = !can; put('#rumble', !pad ? T.plug : can ? T.can : T.cannot);
+  card();
+}
+function learn(on) {
+  const pad = pads().find(p => p.index === chosen);
+  lesson = on && pad ? new Lesson() : null;
+  tape.clear(); forget(); if (pad) last = read(pad, learnt[pad.id]);
+  meet(pad); if (lesson) scrollTo(0, 0);
+}
+function sampleNow() {
+  const now = performance.now();
+  if (demo) { if (now - demo > 9000 || pick()) { demo = 0; known = null; last = null; meet(); } else { last = sample(now - demo); tape.add(now, last); } return; }
+  const pad = pick();
+  if (!pad) { if (known !== null) { known = null; lesson = null; last = null; meet(); } return; }
+  if (lesson) {
+    if (lesson.add(now, pad)) card();
+    if (!lesson.ask) { learnt[pad.id] = lesson.map; try { localStorage.setItem('controllers', JSON.stringify(learnt)); } catch { /* as above */ } learn(false); }
+    return;
+  }
+  last = read(pad, learnt[pad.id]);
+  if (known !== pad.id) { known = pad.id; tape.clear(); forget(); scrollTo(0, 0); meet(pad); }
+  tape.add(Math.max(pad.timestamp || now, tape.last ?? 0), last);
+  // The pad's own time moves only when something changes: at rest the clock goes on.
+  if (now - pad.timestamp > 40) tape.add(Math.max(now, tape.last), last);
+}
+setInterval(sampleNow, 4);
+(function frame() { if (last && !lesson) show(last); facts(lesson ? null : last); paint(); list(); requestAnimationFrame(frame); })();
+
+/* ---------- the page's own buttons ---------- */
+function setLetters(l) { letters = l; $('#letters').value = l; $$('[data-label]').forEach(t => { t.textContent = label(t.dataset.label); }); }
+function speak(l) {
+  T = TEXT[l]; document.documentElement.lang = l; document.title = l === 'it' ? 'Prova il controller, di OpenGamepad' : 'Controller test, by OpenGamepad';
+  $$('[data-t]').forEach(e => { e.textContent = T[e.dataset.t]; });
+  $('#lang').textContent = T.other; $('#lang').lang = l === 'it' ? 'en' : 'it';
+  for (const [q, t] of [['#out', T.wider], ['#in', T.closer], ['#tape', T.tapeName], ['.colours', T.colour], ['.roll', T.timing]]) $(q).setAttribute('aria-label', t);
+  $$('[data-c]').forEach((b, i) => { b.setAttribute('aria-label', T.colours[i]); b.title = T.colours[i]; });
+  meet(pads().find(p => p.index === chosen));
+}
+$('.colours').innerHTML = [['sky', '#5fc9f3'], ['coral', '#ff7a5c'], ['mint', '#7be0a4']].map(([id, c]) => `<button type="button" data-c="${id}" aria-pressed="${id === 'sky'}" style="background:${c}"></button>`).join('');
+$$('[data-c]').forEach(b => b.onclick = () => { document.documentElement.dataset.colour = b.dataset.c; $$('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('#yes').onclick = () => {
+  if (lesson) { lesson.skip(); if (lesson.ask) card(); }
+  else if (last && chosen !== null) learn(true);
+  else { demo = performance.now(); tape.clear(); forget(); meet(); }
+};
+$('#no').onclick = () => { if (!lesson) later.add(known); learn(false); };
+$('#wrong').onclick = e => { e.preventDefault(); demo = 0; learn(true); if (!lesson) { meet(); scrollTo(0, 0); } };
+$('#lang').onclick = e => { e.preventDefault(); speak(document.documentElement.lang === 'it' ? 'en' : 'it'); };
+$('#letters').onchange = e => { auto = false; setLetters(e.target.value); };
+const turn = by => { const at = roll.scrollLeft / STEP[zoom]; zoom = Math.max(0, Math.min(STEP.length - 1, zoom + by)); paint(); roll.scrollLeft = at * STEP[zoom]; turned.at = roll.scrollLeft; $('#out').disabled = !zoom; $('#in').disabled = zoom === STEP.length - 1; };
+$('#out').onclick = () => turn(-1); $('#in').onclick = () => turn(1);
+$('#clear').onclick = () => { tape.clear(); turned = {}; roll.scrollLeft = 0; };
+$('#copy').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(words().join(', ')); } catch { ok = false; } $('#copy').textContent = ok ? T.copied : T.failed; setTimeout(() => { $('#copy').textContent = T.copy; }, 1500); };
+$('#shake').onclick = () => pads().find(p => p.index === chosen)?.vibrationActuator?.playEffect('dual-rumble', { duration: 400, strongMagnitude: 1, weakMagnitude: .6 });
+addEventListener('pointermove', e => { const n = $('#hello svg'), r = n.getBoundingClientRect(); n.style.setProperty('--ln', Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / 260)) * 15 + 'deg'); });
+speak(navigator.language.startsWith('it') ? 'it' : 'en');
+</script>
+</body>
+</html>
