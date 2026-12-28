@@ -43,7 +43,7 @@ button[aria-pressed=true]:not([data-c]){background:#111;color:#fff}
 #stage:fullscreen{display:grid;place-items:center;border:0;outline:0}#stage:fullscreen canvas{width:min(100vw,177.78vh)}
 .games{display:flex;flex-wrap:wrap;gap:.6rem;margin-left:auto}@media(max-width:600px){.games{margin:0}}
 #moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.15rem 2rem;margin:1.2rem 0 0}
-#moves div{display:grid;grid-template-columns:10.8rem 1fr}#moves dt{font-weight:900;white-space:nowrap}#moves dd{margin:0}#moves .y dt::after{content:" ✓"}
+#moves div{display:grid;grid-template-columns:12rem 1fr}h2,#moves dt{word-spacing:.12em}#moves dt{font-weight:900;white-space:nowrap}#moves dd{margin:0}#moves .y dt::after{content:" ✓"}
 #keys{margin-top:.9rem;max-width:75ch}
 .wide{max-width:min(100%,118vh);margin:auto}
 .tall{display:none}
@@ -126,11 +126,12 @@ footer{margin-top:3rem;border-top:3px solid #111;padding-top:1rem;display:flex;f
 <div class="colours" role="group"></div>
 <label><span data-t="letters"></span> <select id="letters"><option value="xbox">Xbox</option><option value="ps">PlayStation</option><option value="nintendo">Nintendo</option></select></label>
 <a href="#" id="wrong" data-t="wrong"></a>
-<a href="#" id="lang"></a>
+<select id="lang"></select>
 <a href="https://github.com/Alexprox7/OpenGamepad">OpenGamepad</a>
 <span data-t="private"></span>
 </footer>
 </main>
+<script src="texts.js"></script>
 <script src="controller.js"></script>
 <script src="game.js"></script>
 <script src="shows.js"></script>
@@ -143,40 +144,6 @@ const TALL = { box: '0 270 390 512', LT: [56, 318, 72, 48], LB: [138, 318, 72, 4
 const line = d => `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
 const GLYPH = { BACK: line('<rect x="4" y="4" width="11" height="11"/><rect x="9" y="9" width="11" height="11"/>'), GUIDE: line('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/>'), START: line('<path d="M5 7h14M5 12h14M5 17h14"/>') };
 const NAMES = { xbox: {}, ps: { A: '✕', B: '○', X: '□', Y: '△', LB: 'L1', RB: 'R1', LT: 'L2', RT: 'R2' }, nintendo: { A: 'B', B: 'A', X: 'Y', Y: 'X', LB: 'L', RB: 'R', LT: 'ZL', RT: 'ZR' } };
-const TEXT = {
-  en: { title: 'Controller test', timing: 'Press timing', copy: 'Copy', copied: 'Copied', failed: 'Not copied', clear: 'Clear', todo: 'Still to try', sticks: 'Sticks', triggers: 'Triggers', rumble: 'Vibration', shake: 'Vibrate', letters: 'Letters', wrong: 'Wrong buttons?', private: 'What you press stays in this page.', other: 'In italiano',
-    none: 'No controller', sample: 'Example', bt: 'OpenGamepad, Bluetooth', wider: 'Show less time', closer: 'Show more detail', tapeName: 'Presses over time', colour: 'Colour', colours: ['Sky', 'Coral', 'Mint'],
-    hello: 'Press a button.', helloMore: 'The browser sees a controller only after its first press. Any controller works, and so does a phone with OpenGamepad.', watch: 'See an example',
-    odd: 'Which button is which?', oddMore: 'The browser does not know this controller. Show it the buttons once and it will remember them here.', start: 'Start', later: 'Not now', skip: 'Skip', stop: 'Stop',
-    press: k => `Press ${k}.`, push: (k, d) => `Push the ${k} ${d}.`, right: 'right', down: 'down', left: n => `${n} to go. If your controller does not have it, skip it.`,
-    all: 'Press everything once.', done: 'You tried everything. Every control answers.', missing: l => `Missing: ${l}.`, wait: 'Leave them still for a second.', softly: 'Press them slowly.', plug: 'It needs a connected controller.', can: 'The browser can make this controller vibrate.', cannot: 'With this connection the browser cannot make the controller vibrate.',
-    moving: (k, p) => `${k}: moving, ${p}.`, centred: k => `${k}: still at the centre.`, drift: (k, p) => `${k}: off centre by ${p} at rest.`, gradual: 'gradual', onoff: 'only pressed or not', untried: 'to try', pause: n => `pause ${n} ms`, meanwhile: 'meanwhile', empty: 'Here you read how long each press lasts and the pause before the next one.',
-    names: { UP: 'Up', DOWN: 'Down', LEFT: 'Left', RIGHT: 'Right', BACK: 'Back', START: 'Start', GUIDE: 'Guide', LS: 'Left stick', RS: 'Right stick' }, short: { LS: 'L stick', RS: 'R stick' },
-    controls: 'Controls', play: 'Play', views: 'What to show', full: 'Full screen', sound: 'Sound', cross: 'D-pad', keys: 'No controller? Click the stage and use the keyboard: arrows = left stick, Space = A, C = B, X = X, V = Y, 1 and 2 = LB and RB, Q and E = LT and RT, WASD = D-pad, IJKL = right stick, Shift = L3, F = R3, Enter = Start, Backspace = Back.',
-    phone: 'Use your phone as the controller', phoneMore: 'OpenGamepad puts sticks, triggers and buttons on the screen of an Android phone and connects to PCs and TVs. It is free, with no ads and no account.', phoneGo: 'OpenGamepad on GitHub',
-    unseen: 'A game does not see the phone over Bluetooth?', unseenMore: 'Bluetooth works on its own too. If a game on Windows does not recognise the controller, stay on Bluetooth and open the companion: the game sees an Xbox controller. This is experimental.', unseenGo: 'The companion for PC',
-    game: { road: 'Go, Nub!', band: 'The band', flock: 'The flock', games: 'Games', any: 'Press a button on the controller', now: 'Now press', pause: 'Paused', resume: 'Start to go on', end: 'Curtain!', time: 'Time', coins: 'Coins', falls: 'Falls', hits: 'Hits', notes: 'Notes', streak: 'Best run', pecks: 'Pecks', empty: 'Missed throws', again: 'Back to play again', stage: 'The game. Press Start, or Enter on the keyboard.' },
-    moves: {
-      road: { LS: 'drive, and aim', A: 'jump; hold it to go higher', B: 'dash, in the air too, once a jump', X: 'throw; hold it to keep throwing', Y: 'in the air, dive', LT: 'hold on to the wire', RT: 'open the umbrella', LB: 'night: the moons hold you', RB: 'day: the suns hold you', RS: 'turn the crank', R3: 'small ball or big ball', L3: 'down, and up again', UP: 'drive the lift', BACK: 'back to the last spot', START: 'curtain, pause' },
-      band: { A: 'first voice', B: 'second voice', X: 'third voice', Y: 'fourth voice', LB: 'long cymbal', RB: 'short cymbal', LT: 'low horn; hold it to the end', RT: 'high horn; hold it to the end', UP: 'squeeze box', L3: 'drum', R3: 'drum', LS: 'Nub leans', RS: 'the baton', BACK: 'triangle', START: 'curtain, pause' },
-      flock: { LS: 'aim; Nub stays where you leave him', A: 'throw at its bird', B: 'throw at its bird', X: 'throw at its bird', Y: 'throw at its bird', LB: 'throw at its bird', RB: 'throw at its bird', LT: 'throw at its bird', RT: 'throw at its bird', UP: 'throw at the bird with that arrow', L3: 'throw at its bird', R3: 'throw at its bird', BACK: 'throw at its bird', RS: 'aims too: use whichever is handy', START: 'curtain, pause' } } },
-  it: { title: 'Prova il controller', timing: 'Il ritmo delle pressioni', copy: 'Copia', copied: 'Copiato', failed: 'Non riuscito', clear: 'Svuota', todo: 'Da provare', sticks: 'Levette', triggers: 'Grilletti', rumble: 'Vibrazione', shake: 'Fai vibrare', letters: 'Lettere', wrong: 'Pulsanti sbagliati?', private: 'Quello che premi resta in questa pagina.', other: 'In English',
-    none: 'Nessun controller', sample: 'Esempio', bt: 'OpenGamepad, Bluetooth', wider: 'Mostra più tempo', closer: 'Mostra più dettaglio', tapeName: 'Pressioni nel tempo', colour: 'Colore', colours: ['Azzurro', 'Corallo', 'Menta'],
-    hello: 'Premi un pulsante.', helloMore: 'Il browser vede il controller solo dopo il primo tocco. Va bene qualsiasi controller, anche il telefono con OpenGamepad.', watch: 'Guarda un esempio',
-    odd: 'Quale pulsante è quale?', oddMore: 'Il browser non conosce questo controller. Mostragli i pulsanti una volta e qui se li ricorderà.', start: 'Comincia', later: 'Non ora', skip: 'Salta', stop: 'Interrompi',
-    press: k => `Premi ${k}.`, push: (k, d) => `Spingi la ${k} ${d}.`, right: 'a destra', down: 'in giù', left: n => n === 1 ? 'È l’ultimo. Se il tuo controller non ce l’ha, saltalo.' : `Ne mancano ${n}. Se il tuo controller non ce l’ha, saltalo.`,
-    all: 'Premi tutto, una volta.', done: 'Hai provato tutto. Risponde ogni comando.', missing: l => `Mancano: ${l}.`, wait: 'Lasciale ferme un secondo.', softly: 'Premili piano.', plug: 'Serve un controller collegato.', can: 'Il browser può far vibrare questo controller.', cannot: 'Con questo collegamento il browser non può far vibrare il controller.',
-    moving: (k, p) => `${k}: in movimento, ${p}.`, centred: k => `${k}: ferma al centro.`, drift: (k, p) => `${k}: a riposo si sposta del ${p}.`, gradual: 'graduale', onoff: 'solo premuto o no', untried: 'da provare', pause: n => `pausa ${n} ms`, meanwhile: 'intanto', empty: 'Qui leggi quanto dura ogni pressione e la pausa prima della successiva.',
-    names: { UP: 'Su', DOWN: 'Giù', LEFT: 'Sinistra', RIGHT: 'Destra', BACK: 'Back', START: 'Start', GUIDE: 'Guida', LS: 'Levetta sinistra', RS: 'Levetta destra' }, short: { LEFT: 'Sin', RIGHT: 'Des', LS: 'Lev. S', RS: 'Lev. D' },
-    controls: 'Comandi', play: 'Gioca', views: 'Cosa mostrare', full: 'Schermo intero', sound: 'Suoni', cross: 'Croce', keys: 'Non hai un controller? Fai clic sul palco e usa la tastiera: frecce = levetta sinistra, Spazio = A, C = B, X = X, V = Y, 1 e 2 = LB e RB, Q ed E = LT e RT, WASD = croce, IJKL = levetta destra, Maiusc = L3, F = R3, Invio = Start, Canc = Back.',
-    phone: 'Usa il telefono come controller', phoneMore: 'OpenGamepad mette levette, grilletti e pulsanti sullo schermo di un telefono Android e si collega a PC e TV. È gratis, senza pubblicità e senza account.', phoneGo: 'OpenGamepad su GitHub',
-    unseen: 'Un gioco non vede il telefono in Bluetooth?', unseenMore: 'Il Bluetooth funziona anche da solo. Se su Windows un gioco non riconosce il controller, resta in Bluetooth e apri il companion: il gioco vede un controller Xbox. È una funzione sperimentale.', unseenGo: 'Il companion per PC',
-    game: { road: 'Go, Nub!', band: 'La banda', flock: 'Lo stormo', games: 'Giochi', any: 'Premi un tasto del controller', now: 'Ora premi', pause: 'Pausa', resume: 'Start per riprendere', end: 'Sipario!', time: 'Tempo', coins: 'Gettoni', falls: 'Tuffi', hits: 'Colpi', notes: 'Note', streak: 'Serie più lunga', pecks: 'Beccate', empty: 'Tiri a vuoto', again: 'Back per rifarlo', stage: 'Il gioco. Premi Start, o Invio sulla tastiera.' },
-    moves: {
-      road: { LS: 'cammina e mira', A: 'salta; più lo tieni, più sali', B: 'scatta, anche in aria, una volta per salto', X: 'lancia; tenuto, continua', Y: 'in aria, giù a schianto', LT: 'tieni la fune', RT: 'apri l’ombrello', LB: 'notte: reggono le lune', RB: 'giorno: reggono i soli', RS: 'gira la manovella', R3: 'palla piccola o grande', L3: 'giù, e di nuovo su', UP: 'guida il montacarichi', BACK: 'torna all’ultimo punto', START: 'sipario, pausa' },
-      band: { A: 'prima voce', B: 'seconda voce', X: 'terza voce', Y: 'quarta voce', LB: 'piatto lungo', RB: 'piatto corto', LT: 'corno basso; tienilo fino in fondo', RT: 'corno alto; tienilo fino in fondo', UP: 'fisarmonica', L3: 'tamburo', R3: 'tamburo', LS: 'Nub si inclina', RS: 'la bacchetta', BACK: 'triangolo', START: 'sipario, pausa' },
-      flock: { LS: 'mira; Nub resta dove lo lasci', A: 'tira al suo uccello', B: 'tira al suo uccello', X: 'tira al suo uccello', Y: 'tira al suo uccello', LB: 'tira al suo uccello', RB: 'tira al suo uccello', LT: 'tira al suo uccello', RT: 'tira al suo uccello', UP: 'tira all’uccello con quella freccia', L3: 'tira al suo uccello', R3: 'tira al suo uccello', BACK: 'tira al suo uccello', RS: 'mira anche lei: usa la più comoda', START: 'sipario, pausa' } } },
-};
 let T = TEXT.en;
 let letters = 'xbox';
 const label = id => NAMES[letters][id] ?? id, spoken = id => T.names[id] ?? label(id);
@@ -382,10 +349,10 @@ setInterval(sampleNow, 4);
 /* ---------- the page's own buttons ---------- */
 function setLetters(l) { letters = l; $('#letters').value = l; $$('[data-label]').forEach(t => { t.textContent = label(t.dataset.label); }); }
 function speak(l) {
-  T = TEXT[l]; document.documentElement.lang = l; document.title = l === 'it' ? 'Prova il controller, di OpenGamepad' : 'Controller test, by OpenGamepad';
+  T = TEXT[l]; document.documentElement.lang = l; document.title = T.tab;
   $$('[data-t]').forEach(e => { e.textContent = T[e.dataset.t]; });
-  $('#lang').textContent = T.other; $('#lang').lang = l === 'it' ? 'en' : 'it';
-  for (const [q, t] of [['#out', T.wider], ['#in', T.closer], ['#tape', T.tapeName], ['.colours', T.colour], ['.roll', T.timing], ['.views', T.views], ['#game', T.game.stage], ['.games', T.game.games]]) $(q).setAttribute('aria-label', t);
+  $('#lang').value = l;
+  for (const [q, t] of [['#lang', T.lang], ['#out', T.wider], ['#in', T.closer], ['#tape', T.tapeName], ['.colours', T.colour], ['.roll', T.timing], ['.views', T.views], ['#game', T.game.stage], ['.games', T.game.games]]) $(q).setAttribute('aria-label', t);
   $$('[data-c]').forEach((b, i) => { b.setAttribute('aria-label', T.colours[i]); b.title = T.colours[i]; });
   stage.words(T.game); $$('[data-game]').forEach(b => { b.textContent = T.game[b.dataset.game]; });
   meet(pads().find(p => p.index === chosen));
@@ -399,7 +366,8 @@ $('#yes').onclick = () => {
 };
 $('#no').onclick = () => { if (!lesson) later.add(known); learn(false); };
 $('#wrong').onclick = e => { e.preventDefault(); demo = 0; learn(true); if (!lesson) { meet(); scrollTo(0, 0); } };
-$('#lang').onclick = e => { e.preventDefault(); speak(document.documentElement.lang === 'it' ? 'en' : 'it'); };
+for (const [l, n] of Object.entries({ en: 'English', it: 'Italiano', es: 'Español', pt: 'Português', fr: 'Français', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', ja: '日本語' })) $('#lang').add(new Option(n, l));
+$('#lang').onchange = e => speak(e.target.value);
 $('#letters').onchange = e => { auto = false; setLetters(e.target.value); };
 const turn = by => { const at = roll.scrollLeft / STEP[zoom]; zoom = Math.max(0, Math.min(STEP.length - 1, zoom + by)); paint(); roll.scrollLeft = at * STEP[zoom]; turned.at = roll.scrollLeft; $('#out').disabled = !zoom; $('#in').disabled = zoom === STEP.length - 1; };
 $('#out').onclick = () => turn(-1); $('#in').onclick = () => turn(1);
@@ -412,7 +380,7 @@ $('#sound').onclick = () => { hear(!loud); $('#game').focus(); };
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => stage.wake());
 $$('[data-game]').forEach(b => b.onclick = () => { choose(b.dataset.game); view(true, true); });
 addEventListener('pointermove', e => { const n = $('#hello svg'), r = n.getBoundingClientRect(); n.style.setProperty('--ln', Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / 260)) * 15 + 'deg'); });
-speak(navigator.language.startsWith('it') ? 'it' : 'en');
+speak(navigator.languages.map(l => /^zh/i.test(l) ? (/hant|tw|hk|mo/i.test(l) ? 'zh-Hant' : 'zh-Hans') : l.slice(0, 2)).find(l => TEXT[l]) || 'en');
 choose(['road', 'flock'].find(id => location.hash === '#' + id) ?? 'band'); // #play is the first game
 view(['#play', '#band', '#road', '#flock'].includes(location.hash), true);
 </script>
