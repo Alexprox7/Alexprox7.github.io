@@ -1,0 +1,18 @@
+{
+ "github": {
+  "version": "1.9.0",
+  "news": {
+   "en": "Spanish, Portuguese and French, and a connection can now be stopped.",
+   "it": "Ora in spagnolo, portoghese e francese, e un collegamento si può interrompere.",
+   "es": "Ahora en español, y una conexión se puede interrumpir.",
+   "pt": "Agora em português, e uma conexão pode ser interrompida.",
+   "fr": "Maintenant en français, et une connexion peut être interrompue.",
+   "zh-Hans": "新增西班牙语、葡萄牙语和法语，连接过程中可以停止。",
+   "zh-Hant": "新增西班牙文、葡萄牙文和法文，連線過程中可以停止。",
+   "ja": "スペイン語、ポルトガル語、フランス語に対応し、接続を途中で止められるようになりました。"
+  }
+ },
+ "play": {
+  "version": "1.8.0"
+ }
+}
