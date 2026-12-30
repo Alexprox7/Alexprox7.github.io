@@ -82,6 +82,7 @@ canvas{display:block;position:sticky;left:0}
 .go{display:inline-flex;align-items:center;gap:.5rem;font-weight:800;color:#111;background:#fff;border:3px solid #111;padding:.5rem .9rem;text-decoration:none}.go:active{background:#111;color:#fff}.go:focus-visible{outline:3px solid #111;outline-offset:3px}.go svg{width:1.2rem;height:1.2rem}
 footer{margin-top:3rem;border-top:3px solid #111;padding-top:1rem;display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;align-items:center}
 @media(prefers-reduced-motion:reduce){.stem,.key .up{transition:none}.ey{animation:none}.ask .up,.ask .knob{animation:none;transform:translate(var(--px,4px),var(--py,5px))}}
+.views a{font:800 1rem Archivo,system-ui,sans-serif;color:#111;background:#fff;border:3px solid #111;padding:.6rem 1.2rem;text-decoration:none;margin-left:-3px}.views a:focus-visible{outline:3px solid #111;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -91,7 +92,7 @@ footer{margin-top:3rem;border-top:3px solid #111;padding-top:1rem;display:flex;f
 <p id="name" role="status"></p>
 </header>
 
-<div class="views" role="group"><button type="button" data-view="pads" data-t="controls"></button><button type="button" data-view="play" data-t="play"></button></div>
+<div class="views" role="group"><button type="button" data-view="pads" data-t="controls"></button><button type="button" data-view="play" data-t="play"></button><a href="../aim/" data-t="aim"></a></div>
 
 <section id="hello">
 <svg viewBox="0 0 120 124" aria-hidden="true"><ellipse fill="#1d2b4f" cx="60" cy="106" rx="42" ry="14"/><ellipse fill="#0f1830" cx="60" cy="103" rx="31" ry="9"/><g class="stem"><path fill="#1d2b4f" d="M51 60h18v36q0 7-9 7t-9-7z"/><path fill="#ff7a3d" d="M20 55c0-23 17-35 40-35s40 12 40 35c0 11-8 16-15 17H35c-7-1-15-6-15-17z"/><path fill="#d9622b" d="M20 55c0 11 8 16 15 17h50c7-1 15-6 15-17 0 6-8 9-15 9H35c-7 0-15-3-15-9z"/><ellipse fill="#ffa275" cx="60" cy="31" rx="23" ry="6.5"/><g fill="#1d2b4f"><g class="ey"><circle cx="46" cy="52" r="5.5"/><circle cx="74" cy="52" r="5.5"/></g><path fill="none" stroke="#1d2b4f" stroke-width="4" stroke-linecap="round" d="M53 63q7 6 14 0"/></g></g></svg>

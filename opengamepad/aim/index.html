@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aim test, by OpenGamepad</title>
+<meta name="description" content="Test your aim with a controller: stick, phone movement or PlayStation gyroscope, on three small shooting galleries. Your best scores stay in this page.">
+<link rel="icon" href="../pc/icon.svg" type="image/svg+xml"><style>
+@font-face{font-family:Archivo;src:url(../../a/archivo.woff) format("woff");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+/* ✕ ○ □ △: Archivo lacks them and browsers fell back to thin system fonts */
+@font-face{font-family:Archivo;src:url(data:font/woff;base64,d09GRgABAAAAAAMsAAoAAAAAA4gAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABZAAAADAAAABgCthsUWNtYXAAAAGgAAAAOwAAAExOP0qFZ2x5ZgAAAegAAADEAAAA8rYkmcZoZWFkAAAA9AAAADYAAAA2MSafuWhoZWEAAAEsAAAAHgAAACQGfALcaG10eAAAAZQAAAAMAAAADANcAABsb2NhAAAB3AAAAAwAAAAMAH8AyW1heHAAAAFMAAAAFwAAACAACAAmbmFtZQAAAqwAAABlAAAAe4V3jNNwb3N0AAADFAAAABYAAAAsALgAqQABAAAAAQAAA7WWOF8PPPUAAQPoAAAAAOdarhMAAAAA51quEwAo/+UDNALOAAAAAwACAAAAAAAAeJxjYGRgYM77rwckYxgYGAKYeRiAIiiAEQBCHQJgAAB4nGNgZGBgYGVQYWBiAAEIiQQABJoALwB4nGNgZo5hnMDAysDCQBRYAGfZAwEDg+pCdVHmvP96DAzMeQyX0BQrMDAAAP84BpwDXAAAAAAAAAAAAAB4nGNgYGBiYGBgBmIRIMkIplkYLIA0FwMHUI5JdaHqZtXT6qL//zMwINi3km4F3jK/8QasAwoAlsEPUQAAAAAAABoAUABlAHl4nGNgZMhkEGL6zDSHgZuBQdhc3FycXZxdnV3dPDPr9m0YYjJC4jAwMDHY/H/KrMB0kkGYQZmBgdFIjklUhI9JWUmPydTEjklciY1NVERMzNjIzMzURE2NcZ1vW5qlZVqbL4y2TbG2TrEFk0wnkSVA9DSYFIgE2gVzHzMDOwODuaCioKqioGImU9c/Hsa4f4uEmLr+lk1jjAO5SoNBm9mE6RyQxQp0FaOiqqI64zrGtj9fGFkYWZqYzv2NnfaQAQAWsEILeJwtiSsOgDAQRF/5CJAYLIIzYHAYJKIn2LRNSPhkE+6fsCWMmHkzA1RMOLIc3edZBbW1Elc1toz0Pxe0zJume5UrqcTB76LpWU4JBxtK4mZFuIzUMjLg2Y3y97BwGgeOFxkRElIAAAB4nGNgYsAPWIE4miGIIYwhHAAGKQFiAAA=) format("woff");font-weight:100 900;font-stretch:62% 125%;unicode-range:U+2715,U+25CB,U+25A1,U+25B3}
+:root{--main:#5fc9f3;--on:#ffe45c;--ink:var(--on)}
+[data-colour=coral]{--main:#ff7a5c;--on:#fff;--ink:var(--main)}
+[data-colour=mint]{--main:#7be0a4;--on:#ff9ed2}
+*{box-sizing:border-box}
+body{margin:0;overflow-anchor:none;background:var(--main);color:#111;font:500 1.05rem/1.45 Archivo,system-ui,sans-serif}
+main{max-width:70rem;margin:auto;padding:1.4rem 1.25rem 4rem}
+header{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+h1{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1;letter-spacing:-.03em;font-weight:900;margin:0}
+h2{font-size:1.45rem;line-height:1.1;letter-spacing:-.02em;font-weight:900;margin:0}
+p{margin:0}
+button,select{font:800 1rem Archivo,system-ui,sans-serif;color:#111;background:#fff;border:3px solid #111;border-radius:0;padding:.5rem .9rem;cursor:pointer}
+button:active{background:#111;color:#fff}button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #111;outline-offset:3px}
+.colours{display:flex;gap:.5rem}
+.colours button{width:2.4rem;height:2.4rem;padding:0;border-radius:50%}
+.colours [aria-pressed=true]{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #111}
+#name{font-weight:800}
+/* controller */
+.pad{display:block;width:100%;overflow:visible;user-select:none}
+.pad text{font-family:Archivo,sans-serif;font-weight:900;text-anchor:middle;dominant-baseline:central;fill:#111}
+.key .up{transition:transform .04s}.key.on .up{transform:translate(4px,5px)}
+.fill{fill:#111;stroke:#111;stroke-width:2}.pad .over{fill:#fff}.pad{color:#111}.pad .over{color:#fff}
+.key:not([data-pull]) .ink{visibility:hidden}.key.on .ink{visibility:visible}
+.bar{fill:#111}.rail{fill:#111;opacity:.25}
+.knob{fill:var(--on);stroke:#111;stroke-width:3}
+.trail{fill:none;stroke:var(--on);stroke-width:2;opacity:.75}
+/* game */
+.views{display:flex;margin-bottom:1.4rem}.views button{padding:.6rem 1.2rem}.views button+button{margin-left:-3px}
+button[aria-pressed=true]:not([data-c]){background:#111;color:#fff}
+#play{max-width:calc((100vh - 13rem)*16/9);min-width:min(100%,36rem);margin:auto}
+#stage{border:3px solid #111;box-shadow:6px 6px 0 #111;background:#111;margin:0 6px 1.2rem 0}#stage:has(:focus-visible){outline:3px solid #111;outline-offset:9px}
+#stage canvas{position:static;width:100%;aspect-ratio:16/9;outline:0}
+#stage:fullscreen{display:grid;place-items:center;border:0;outline:0}#stage:fullscreen canvas{width:min(100vw,177.78vh)}
+.games{display:flex;flex-wrap:wrap;gap:.6rem;margin-left:auto}@media(max-width:600px){.games{margin:0}}
+#moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.15rem 2rem;margin:1.2rem 0 0}
+#moves div{display:grid;grid-template-columns:12rem 1fr}h2,#moves dt{word-spacing:.12em}#moves dt{font-weight:900;white-space:nowrap}#moves dd{margin:0}#moves .y dt::after{content:" ✓"}
+#keys{margin-top:.9rem;max-width:75ch}
+.wide{max-width:min(100%,118vh);margin:auto}
+.tall{display:none}
+@media(max-width:600px){.wide{display:none}.tall{display:block}}
+/* card */
+#hello{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:center;background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;padding:1.1rem 1.4rem;margin:0 6px 1.6rem 0}
+#hello[hidden]{display:none}
+#hello svg{width:clamp(4.5rem,14vw,7rem)}
+#hello h2{font-size:clamp(1.5rem,4.5vw,2.3rem);margin-bottom:.4rem}
+#hello button{margin-top:.8rem;background:var(--on)}
+.stem{transform-origin:60px 100px;transform:rotate(var(--ln,0deg));transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+.ey{transform-origin:60px 52px;animation:bl 4.6s infinite}@keyframes bl{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
+#hello .row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}#hello .row button{margin:0}#hello .plain{background:#fff}
+[hidden]{display:none!important}
+.asking [data-id]:not(.ask),.asking [data-stick]:not(.ask){opacity:.3}
+.ask .up{animation:ask .8s ease-in-out infinite alternate}@keyframes ask{to{transform:translate(4px,5px)}}
+.ask .knob{animation:push 1s ease-in-out infinite alternate}@keyframes push{to{transform:translate(var(--px),var(--py))}}
+/* tape */
+.sheet{color:var(--ink);background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;margin:1.8rem 6px 0 0;padding:1.1rem 1.3rem 1.2rem}
+.sheet>*{color:#111}
+.top{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem}.tools .zoom{width:2.7rem;padding:.5rem 0}
+.roll{overflow-x:auto;margin:.9rem 0 .4rem;scrollbar-color:#111 #1111111c;scrollbar-width:thin}
+.roll:focus-visible{outline:3px solid #111;outline-offset:3px}
+canvas{display:block;position:sticky;left:0}
+#steps{display:flex;flex-wrap:wrap;gap:.6rem .7rem;align-items:center;list-style:none;margin:.8rem 0 0;padding:0;min-height:2.9rem;font-variant-numeric:tabular-nums}
+#steps .do{border:3px solid #111;background:var(--ink);padding:.3rem .7rem;font-weight:800}
+#steps .do b{font-weight:900}
+.facts p{overflow-wrap:anywhere}footer a{color:inherit;text-underline-offset:.2em}footer a:focus-visible{outline:3px solid #111;outline-offset:3px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.6rem 2.4rem;margin-top:2.4rem}
+.facts h2{font-size:1.2rem;margin-bottom:.35rem}
+.facts button{margin-top:.6rem}
+#app{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:1.6rem 2.4rem;margin-top:2.4rem}#app h2{font-size:1.2rem;margin-bottom:.35rem}#app .row{margin-top:.8rem}
+.go{display:inline-flex;align-items:center;gap:.5rem;font-weight:800;color:#111;background:#fff;border:3px solid #111;padding:.5rem .9rem;text-decoration:none}.go:active{background:#111;color:#fff}.go:focus-visible{outline:3px solid #111;outline-offset:3px}.go svg{width:1.2rem;height:1.2rem}
+footer{margin-top:3rem;border-top:3px solid #111;padding-top:1rem;display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;align-items:center}
+@media(prefers-reduced-motion:reduce){.stem,.key .up{transition:none}.ey{animation:none}.ask .up,.ask .knob{animation:none;transform:translate(var(--px,4px),var(--py,5px))}}
+
+.views a{font:800 1rem Archivo,system-ui,sans-serif;color:#111;background:#fff;border:3px solid #111;padding:.6rem 1.2rem;text-decoration:none}.views a{margin-left:-3px}.views a:first-child{margin-left:0}.views a[aria-current]{background:#111;color:#fff}.views a:focus-visible{outline:3px solid #111;outline-offset:3px}
+#play{max-width:calc((100vh - 13rem)*16/9);min-width:min(100%,36rem);margin:auto}
+#stage{position:relative}#game{touch-action:none}#stage:fullscreen{background:#111}
+#over{position:absolute;inset:0;display:grid;place-items:center;padding:1rem}#over>div{background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;padding:1.1rem 1.5rem 1.3rem;max-width:33rem}
+#over h2{font-size:clamp(1.4rem,3.6vw,2.4rem);margin-bottom:.4rem}#over button{background:var(--on);margin-top:.9rem;font-size:1.15rem}
+#over p+p{margin-top:.4rem}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}@media(max-width:700px){.ways{grid-template-columns:1fr}#over{position:static;padding:0}#over>div{box-shadow:none;border-width:3px 0 0;max-width:none}}
+.ways button{text-align:left;padding:.9rem 1rem;font-weight:500;display:grid;gap:.2rem;align-content:start}.ways b{font-weight:900;font-size:1.15rem}.ways button[aria-pressed=true]:not([data-c]){background:var(--on);color:#111;box-shadow:5px 5px 0 #111}
+.ways button>small{color:#444}.ways button{grid-template-rows:auto 1fr}.ways .best{font-weight:900;font-size:2rem;line-height:1.1;margin-top:.3rem;font-variant-numeric:tabular-nums}.ways .best small{font-size:1rem;font-weight:700}.meter{height:14px;border:3px solid #111;background:#fff}.meter i{display:block;height:100%;background:#111}
+details{margin-top:1.3rem}summary{font-weight:900;cursor:pointer}.set{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;margin-top:.8rem}
+</style></head><body><main>
+<header><h1 data-a="title"></h1><p id="name" role="status"></p></header>
+<nav class="views"><a href="../test/" data-t="controls"></a><a href="../test/#band" data-t="play"></a><a href="./" aria-current="page" data-t="aim"></a></nav>
+<section id="play">
+<div id="stage"><canvas id="game" width="1600" height="900" tabindex="0" role="img"></canvas>
+<div id="over"><div aria-live="polite"><h2 id="say"></h2><p id="more"></p><p id="how"></p><button id="go" type="button"></button></div></div></div>
+<div class="tools"><button id="full" type="button" data-t="full"></button><button id="sound" type="button" aria-pressed="true" data-t="sound"></button><span class="games" role="group"><button type="button" data-scene="city"></button><button type="button" data-scene="fair"></button><button type="button" data-scene="night"></button></span></div>
+</section>
+<section class="sheet"><h2 data-a="best"></h2><p data-a="bestMore"></p>
+<div class="ways" id="ways"></div>
+<details><summary data-a="like"></summary><div class="set">
+<label><span data-a="dead"></span> <select data-o="dead"><option value=".1"><option value=".2" selected><option value=".25"></select></label>
+<label><span data-a="speed"></span> <select data-o="speed"><option value=".6"><option value="1" selected><option value="1.7"></select></label>
+<label><span data-a="curve"></span> <select data-o="curve"><option value="1" selected><option value="1.6"></select></label></div></details></section>
+<section class="sheet" id="app"><div><h2 data-t="phone"></h2><p data-t="phoneMore"></p><p class="row"><a class="go" href="https://github.com/Alexprox7/OpenGamepad" data-t="phoneGo"></a></p></div>
+<div><h2 data-a="need"></h2><p data-a="needMore"></p><p class="row"><a class="go" href="../pc/" data-t="unseenGo"></a></p></div></section>
+<footer><div class="colours" role="group"></div><select id="lang"></select><span data-t="private"></span></footer>
+</main>
+<script src="../test/texts.js"></script><script src="texts.js"></script><script src="../test/controller.js"></script><script src="range.js"></script>
+<script>
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],put=(q,t)=>{const e=$(q);if(e.textContent!==t)e.textContent=t};
+const KEY='aim';let best={},learnt={};try{best=JSON.parse(localStorage.getItem(KEY))??{};learnt=JSON.parse(localStorage.getItem('controllers'))??{}}catch{}
+let T=TEXT.en,Q=AIM.en;const SC=['city','fair','night'];let way='stick',scene='city',byHand=false,ps=false,known=null,hid=null,look=[0,0],touch=[0,0],mouse=null,was={},end=null,loud=true,ac,awake=0,last=performance.now();
+const L=id=>ps?({A:'✕',Y:'△',LT:'L2',RT:'R2'})[id]:id;
+/* Sounds */
+function tone(from,to,len,type='triangle',vol=.25,wait=0){if(!loud||!ac)return;const t=ac.currentTime+wait,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+const wake=()=>{ac??=new AudioContext();if(ac.state!=='running')ac.resume()};
+const pad=()=>{const all=[...navigator.getGamepads?.()??[]].filter(p=>p&&p.connected),ok=p=>learnt[p.id]||p.mapping==='standard'||/opengamepad/i.test(p.id);const busy=all.find(p=>ok(p)&&p.buttons.some(b=>b.value>.5));if(busy)known=busy.index;return all.find(p=>p.index===known&&ok(p))??null};
+const R=Range($('#game'),{shot:()=>tone(520,140,.09,'square',.09),hit:bad=>{bad?tone(220,90,.3,'sawtooth',.12):(tone(880,1320,.12),tone(1320,1760,.12,'triangle',.18,.07));pad()?.vibrationActuator?.playEffect('dual-rumble',{duration:bad?160:70,strongMagnitude:bad?.8:.35,weakMagnitude:.5}).catch(()=>{})},start:()=>{end=null;byHand=false;tone(440,880,.2);over()},end:s=>{end=s;[523,659,784].forEach((n,i)=>tone(n,n,.25,'triangle',.22,i*.12));if(!byHand){const k=scene+way,b=best[k];if(!b||s.hits>b[0]||s.hits===b[0]&&s.sharp>b[1])best[k]=[s.hits,s.sharp];try{localStorage.setItem(KEY,JSON.stringify(best))}catch{}}ways();over()}});
+const pct=v=>Math.round(v*100)+'%',unlinked=()=>way==='gyro'&&!hid;
+function over(){const o=R.G.state==='play',i=SC.indexOf(scene);$('#over').hidden=o;if(o)return;
+ const free=known===null&&!pad(),by=matchMedia('(pointer:coarse)').matches?'touch':'mouse',how=scene==='night'?free?Q[by+'Light']:Q.light(L('LT')):(free?Q[by]:Q.shoot(L('LT'),L('RT')))+(scene==='fair'?' '+Q.nub:'');
+ $('#go').hidden=unlinked()&&!navigator.hid;
+ if(unlinked()){put('#say',Q.ways[2][0]);put('#more',navigator.hid?Q.linkMore:Q.noLink);put('#how','');put('#go',Q.link);return}
+ put('#say',end?Q.score(Q.counts[i],end.hits,pct(end.sharp)):Q.goals[i]);put('#more',end?Q.next:how);put('#how',end?'':free?Q.free:Q.turn(L('Y')));
+ put('#go',(end?Q.again:Q.start)+(known!==null?` (${L('A')})`:''))}
+const WAYS=['stick','aim','gyro'];
+function ways(){const top=Math.max(1,...WAYS.map(w=>best[scene+w]?.[0]??0));$('#ways').innerHTML=WAYS.map((id,i)=>{const b=best[scene+id],[n,d,h]=Q.ways[i];return`<button type="button" data-way="${id}" aria-pressed="${id===way}"><b>${n}</b><span>${d}</span><small>${h}</small><span class="best">${b?`${b[0]} <small>${pct(b[1])} ${Q.accuracy}</small>`:`<small>${Q.untried}</small>`}</span><span class="meter"><i style="width:${b?b[0]/top*100:0}%"></i></span></button>`}).join('');
+ $$('[data-way]').forEach(b=>b.onclick=()=>{way=b.dataset.way;end=null;R.ready();if(unlinked())gyroscope();ways();over();$(`[data-way=${way}]`).focus()})}
+const DS4=[0x5c4,0x9cc]; // other PlayStation controllers put the gyroscope elsewhere in the report
+async function gyroscope(){if(!navigator.hid)return;let d=(await navigator.hid.getDevices()).find(d=>d.vendorId===0x54c&&DS4.includes(d.productId));d??=(await navigator.hid.requestDevice({filters:DS4.map(productId=>({vendorId:0x54c,productId}))}).catch(()=>[]))[0];if(!d)return;if(!d.opened)await d.open();let before=performance.now();hid=d;
+ d.oninputreport=e=>{if(e.reportId!==1)return;const now=performance.now(),[a,b]=gyro(e.data,Math.min((now-before)/1000,.05));before=now;look[0]+=a;look[1]+=b};ways();over()}
+navigator.hid?.addEventListener('disconnect',e=>{if(e.device===hid){hid=null;ways();over()}});
+/* The mouse is for who has no controller */
+const cv=$('#game');cv.addEventListener('mousedown',e=>{if(document.pointerLockElement!==cv){cv.requestPointerLock?.()?.catch?.(()=>{});return}if(e.button===0)R.shoot();else mouse.aim=true});
+addEventListener('mouseup',e=>{if(e.button&&mouse)mouse.aim=false});cv.oncontextmenu=e=>e.preventDefault();
+/* On a phone: drag to look, tap to shoot */
+let finger=null;cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')finger={x:e.clientX,y:e.clientY,far:0}});
+cv.addEventListener('pointermove',e=>{if(!finger||e.pointerType!=='touch')return;const k=60/cv.clientWidth,a=e.clientX-finger.x,b=e.clientY-finger.y;touch[0]+=a*k;touch[1]-=b*k;finger={x:e.clientX,y:e.clientY,far:finger.far+Math.hypot(a,b)}});
+cv.addEventListener('pointerup',e=>{if(finger&&finger.far<8)R.shoot();finger=null});
+document.addEventListener('pointerlockchange',()=>{mouse=document.pointerLockElement===cv?{aim:false,by:[0,0]}:null});
+document.addEventListener('mousemove',e=>{if(mouse){const k=mouse.aim?.035:.09;mouse.by[0]+=e.movementX*k;mouse.by[1]-=e.movementY*k}});
+function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;const p=pad(),s=p?read(p,learnt[p.id]):none(),v=s.v,was0=was;
+ const name=!p?T.none:/054c/i.test(p.id)?'PlayStation':/xinput|xbox|045e/i.test(p.id)?'Xbox':p.id.replace(/\s*\(.*$/,''),l=!!p&&/054c/i.test(p.id);if(name!==$('#name').textContent||l!==ps){ps=l;put('#name',name);over()}
+ const aim=v.LT>.2||!!mouse?.aim,by=[0,0];if(way==='gyro'&&aim){by[0]+=look[0];by[1]+=look[1]}look=[0,0];by[0]+=touch[0];by[1]+=touch[1];if(touch[0]||touch[1])byHand=true;touch=[0,0];if(mouse){byHand=true;by[0]+=mouse.by[0];by[1]+=mouse.by[1];mouse.by=[0,0]}
+ if(v.A>.5&&!(was.A>.5)&&R.G.state!=='play'&&!unlinked())R.start();if(v.Y>.5&&!(was.Y>.5))R.center();if(v.RT>.4&&!(was.RT>.4))R.shoot();was={...v};
+ R.step(dt,{rx:s.rx,ry:s.ry,aim,look:by});if(R.G.state==='play'||s.rx||s.ry||aim||mouse||finger)awake=now;if(now-awake<9000)R.draw();requestAnimationFrame(frame)} // at rest it stops drawing: nobody's battery pays for a still page
+function show(id){scene=id;end=null;R.choose(id);$$('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===id));history.replaceState(null,'','#'+id);ways();over();awake=performance.now()}
+$$('[data-scene]').forEach(b=>b.onclick=()=>show(b.dataset.scene));$('#go').onclick=()=>{if(unlinked()){gyroscope();return}R.start();cv.focus();if(!pad())cv.requestPointerLock?.()?.catch?.(()=>{})};
+$('#full').onclick=()=>{$('#stage').requestFullscreen?.();cv.focus()};$('#sound').onclick=e=>{loud=!loud;e.currentTarget.setAttribute('aria-pressed',loud)};
+$$('[data-o]').forEach(s=>s.onchange=()=>{R.G.opts[s.dataset.o]=+s.value});for(const e of['pointerdown','keydown'])addEventListener(e,wake);
+$('.colours').innerHTML=[['sky','#5fc9f3'],['coral','#ff7a5c'],['mint','#7be0a4']].map(([i,c])=>`<button type="button" data-c="${i}" aria-pressed="${i==='sky'}" style="background:${c}"></button>`).join('');
+$$('[data-c]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.colour=b.dataset.c;$$('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+requestAnimationFrame(frame);
+function speak(l){T=TEXT[l];Q=AIM[l];document.documentElement.lang=l;document.title=Q.tab;$('#lang').value=l;
+ $$('[data-t]').forEach(e=>{e.textContent=T[e.dataset.t]});$$('[data-a]').forEach(e=>{e.textContent=Q[e.dataset.a]});$$('[data-scene]').forEach((b,i)=>{b.textContent=Q.scenes[i]});
+ $$('[data-o]').forEach(s=>[...s.options].forEach((o,i)=>{o.textContent=Q[s.dataset.o+'s'][i]}));$$('[data-c]').forEach((b,i)=>{b.title=T.colours[i];b.setAttribute('aria-label',T.colours[i])});
+ for(const[q,t]of[['#lang',T.lang],['.colours',T.colour],['.games',Q.scene],['#game',Q.title],['.views',T.views]])$(q).setAttribute('aria-label',t);ways();over()}
+for(const[l,n]of Object.entries({en:'English',it:'Italiano',es:'Español',pt:'Português',fr:'Français','zh-Hans':'简体中文','zh-Hant':'繁體中文',ja:'日本語'}))$('#lang').add(new Option(n,l));
+$('#lang').onchange=e=>speak(e.target.value);
+show(SC.find(i=>location.hash==='#'+i)??'city');
+speak(navigator.languages.map(l=>/^zh/i.test(l)?(/hant|tw|hk|mo/i.test(l)?'zh-Hant':'zh-Hans'):l.slice(0,2)).find(l=>TEXT[l])||'en');
+</script></body></html>
