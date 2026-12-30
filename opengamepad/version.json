@@ -1,15 +1,15 @@
 {
  "github": {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "news": {
-   "en": "Spanish, Portuguese and French, and a connection can now be stopped.",
-   "it": "Ora in spagnolo, portoghese e francese, e un collegamento si può interrompere.",
-   "es": "Ahora en español, y una conexión se puede interrumpir.",
-   "pt": "Agora em português, e uma conexão pode ser interrompida.",
-   "fr": "Maintenant en français, et une connexion peut être interrompue.",
-   "zh-Hans": "新增西班牙语、葡萄牙语和法语，连接过程中可以停止。",
-   "zh-Hant": "新增西班牙文、葡萄牙文和法文，連線過程中可以停止。",
-   "ja": "スペイン語、ポルトガル語、フランス語に対応し、接続を途中で止められるようになりました。"
+   "en": "PlayStation controller with gyroscope on Windows, and aiming by moving the phone. Update the companion too.",
+   "it": "Controller PlayStation con giroscopio su Windows, e mira muovendo il telefono. Aggiorna anche il companion.",
+   "es": "Mando PlayStation con giroscopio en Windows, y apuntar moviendo el teléfono. Actualiza también el companion.",
+   "pt": "Controle PlayStation com giroscópio no Windows, e mira movendo o telefone. Atualize também o companion.",
+   "fr": "Manette PlayStation avec gyroscope sur Windows, et visée en bougeant le téléphone. Mettez aussi à jour le companion.",
+   "zh-Hans": "Windows 上支持带陀螺仪的 PlayStation 手柄，并可移动手机瞄准。请同时更新伴侣程序。",
+   "zh-Hant": "Windows 上支援帶陀螺儀的 PlayStation 手把，並可移動手機瞄準。請同時更新伴侶程式。",
+   "ja": "Windows でジャイロ付き PlayStation コントローラーに対応。スマホを動かして照準もできます。コンパニオンも更新してください。"
   }
  },
  "play": {
