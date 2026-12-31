@@ -50,6 +50,8 @@ button[aria-pressed=true]:not([data-c]){background:#111;color:#fff}
 .wide{max-width:min(100%,118vh);margin:auto}
 .tall{display:none}
 @media(max-width:600px){.wide{display:none}.tall{display:block}}
+/* touchpad */
+#touch>.row{margin-top:.8rem}#touch canvas{position:static;display:block;width:min(100%,46rem);aspect-ratio:1920/942;margin-top:.9rem;background:#fff;border:3px solid #111}
 /* card */
 #hello{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:center;background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;padding:1.1rem 1.4rem;margin:0 6px 1.6rem 0}
 #hello[hidden]{display:none}
@@ -100,6 +102,7 @@ footer{margin-top:3rem;border-top:3px solid #111;padding-top:1rem;display:flex;f
 </section>
 
 <div id="pads"></div>
+<section class="sheet" id="touch" hidden><h2 data-t="touch"></h2><p id="touchSay" role="status"></p><p class="row"><button id="touchGo" type="button" data-t="touchGo"></button></p><canvas width="1920" height="942" role="img" hidden></canvas></section>
 <section id="play" hidden>
 <div id="stage"><canvas id="game" width="1600" height="900" tabindex="0" role="img"></canvas></div>
 <div class="tools"><button id="full" type="button" data-t="full"></button><button id="sound" type="button" aria-pressed="true" data-t="sound"></button><span class="games" role="group"><button type="button" data-game="band"></button><button type="button" data-game="road"></button><button type="button" data-game="flock"></button></span></div>
@@ -295,6 +298,39 @@ function sample(ms) {
   return s;
 }
 
+/* ---------- the touchpad: browsers give it only through WebHID, after a yes ---------- */
+const DS4 = [0x5c4, 0x9cc]; // other PlayStation controllers put the finger elsewhere in the report
+let hid = null, strokes = [], touching = false;
+function touchpad() {
+  const seen = !!hid || pads().some(p => p.index === chosen && /054c/i.test(p.id) && /05c4|09cc/i.test(p.id));
+  $('#touch').hidden = !seen || !!lesson; $('#touch canvas').hidden = !hid; $('#touchGo').hidden = !!hid || !navigator.hid;
+  put('#touchSay', hid ? T.touchOn : navigator.hid ? T.touchAsk : T.touchNo);
+}
+async function touchLink() {
+  const ours = d => d.vendorId === 0x54c && DS4.includes(d.productId);
+  let d = (await navigator.hid.getDevices()).find(ours);
+  d ??= (await navigator.hid.requestDevice({ filters: DS4.map(productId => ({ vendorId: 0x54c, productId })) }).catch(() => []))[0];
+  if (!d) return;
+  if (!d.opened) await d.open();
+  hid = d; strokes = []; touching = false; d.oninputreport = e => { if (e.reportId === 1 && e.data.byteLength > 37) finger(e.data); };
+  touchpad(); trail();
+}
+function finger(d) {
+  const down = !(d.getUint8(34) & 128), mid = d.getUint8(36), click = !!(d.getUint8(6) & 2);
+  if (!down) { touching = false; return; }
+  if (!touching) { strokes.push([]); if (strokes.length > 40) strokes.shift(); }
+  touching = true;
+  const s = strokes.at(-1), at = [d.getUint8(35) | (mid & 15) << 8, mid >> 4 | d.getUint8(37) << 4, click], last = s.at(-1);
+  if (!last || at.some((v, i) => v !== last[i])) { s.push(at); if (s.length > 1500) s.shift(); trail(); }
+}
+function trail() {
+  const c = $('#touch canvas').getContext('2d'); c.clearRect(0, 0, 1920, 942); c.lineWidth = 16; c.lineJoin = c.lineCap = 'round'; c.strokeStyle = '#111';
+  for (const s of strokes) { c.beginPath(); for (const [x, y] of s) c.lineTo(x, y); c.stroke(); }
+  c.fillStyle = getComputedStyle($('.sheet')).color;
+  for (const s of strokes) s.forEach(([x, y, k], i) => { if (k && !s[i - 1]?.[2]) { c.beginPath(); c.arc(x, y, 46, 0, 7); c.fill(); c.stroke(); } });
+}
+navigator.hid?.addEventListener('disconnect', e => { if (e.device === hid) { hid = null; touchpad(); } });
+
 /* ---------- reading ---------- */
 let demo = 0, chosen = null, last = null, auto = true, known = null, lesson = null, later = new Set(), learnt = {};
 try { learnt = JSON.parse(localStorage.getItem('controllers')) ?? {}; } catch { /* private window: it learns for this visit */ }
@@ -322,7 +358,7 @@ function meet(pad) {
   put('#name', demo ? T.sample : !pad ? T.none : last?.kind === 'bluetooth' ? T.bt : title(pad.id));
   if (pad && auto) setLetters(/054c/i.test(pad.id) ? 'ps' : /057e/i.test(pad.id) ? 'nintendo' : 'xbox');
   const can = !!pad?.vibrationActuator; $('#shake').hidden = !can; put('#rumble', !pad ? T.plug : can ? T.can : T.cannot);
-  card();
+  touchpad(); card();
 }
 function learn(on) {
   const pad = pads().find(p => p.index === chosen);
@@ -374,8 +410,9 @@ $('#lang').onchange = e => speak(e.target.value);
 $('#letters').onchange = e => { auto = false; setLetters(e.target.value); };
 const turn = by => { const at = roll.scrollLeft / STEP[zoom]; zoom = Math.max(0, Math.min(STEP.length - 1, zoom + by)); paint(); roll.scrollLeft = at * STEP[zoom]; turned.at = roll.scrollLeft; $('#out').disabled = !zoom; $('#in').disabled = zoom === STEP.length - 1; };
 $('#out').onclick = () => turn(-1); $('#in').onclick = () => turn(1);
-$('#clear').onclick = () => { tape.clear(); turned = {}; roll.scrollLeft = 0; };
+$('#clear').onclick = () => { tape.clear(); turned = {}; roll.scrollLeft = 0; strokes = []; trail(); };
 $('#copy').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(words().join(', ')); } catch { ok = false; } $('#copy').textContent = ok ? T.copied : T.failed; setTimeout(() => { $('#copy').textContent = T.copy; }, 1500); };
+$('#touchGo').onclick = touchLink;
 $('#shake').onclick = () => pads().find(p => p.index === chosen)?.vibrationActuator?.playEffect('dual-rumble', { duration: 400, strongMagnitude: 1, weakMagnitude: .6 });
 $$('[data-view]').forEach(b => b.onclick = () => view(b.dataset.view === 'play', true));
 $('#full').onclick = () => { $('#stage').requestFullscreen?.(); $('#game').focus(); };
